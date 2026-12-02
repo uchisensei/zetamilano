@@ -205,7 +205,7 @@ select,input{background:var(--panel2);border:1px solid var(--line);color:var(--t
 <main id="app"></main>
 <footer class="ft">
   <p><b>Zeta Milano — Calcio Manageriale</b> · Gioco a-turni basato sulla storia reale del FC Zeta Milano (fondato 22/05/2024, Presidente Antonio Pellegrino). Rosa, staff, percorso per categorie e partner Como 1907 sono <b>reali</b> (fonti: Wikipedia EN, sito ufficiale zetaworld.it, tuttocampo.it). Budget, follower social, rating giocatori, valori di mercato, nomi degli avversari e gli sponsor di gioco (oltre Como 1907) sono <b>finzione di gioco</b>.</p>
-  <p>Salvataggio automatico locale nel browser. Fonti: <a href="https://en.wikipedia.org/wiki/FC_Zeta_Milano" target="_blank">en.wikipedia.org/wiki/FC_Zeta_Milano</a> · <a href="https://zetaworld.it" target="_blank">zetaworld.it</a> · <a href="https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeB/Squadra/FCZetaMilano/1238264" target="_blank">tuttocampo.it</a> Gioco Folle creato da Uchi Sensei, ascolta la mia band <a href="https://open.spotify.com/intl-it/artist/4nhhQV3zMLnWriNHwok3OH?si=7f81X0jfRoGCUDS1V2c4Iw" target="_blank">Known Physics</a> su Spotify</p>
+  <p>Salvataggio automatico locale nel browser. Fonti: <a href="https://en.wikipedia.org/wiki/FC_Zeta_Milano" target="_blank">en.wikipedia.org/wiki/FC_Zeta_Milano</a> · <a href="https://zetaworld.it" target="_blank">zetaworld.it</a> · <a href="https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeB/Squadra/FCZetaMilano/1238264" target="_blank">tuttocampo.it</a></p>
 </footer>
 
 <!-- Modals -->
@@ -358,7 +358,7 @@ const STARTING_ROSTER = [
 
 // Staff reale + ruoli societari. Rating = finzione di gioco.
 const STARTING_STAFF = [
-  {role:"Allenatore",       name:"Fabio Mascetti",          rating:70, wage:1400, real:true, effect:"tactic"},
+  {role:"Allenatore",       name:"Alessandro Giglio",        rating:72, wage:1500, real:true, effect:"tactic", note:"Classe 1980 — licenza UEFA A e UEFA Elite Youth A. Promozione, Primavere professionistiche estere, Juniores Nazionali."},
   {role:"Vice Allenatore",  name:"Luca Sorrentino",         rating:64, wage:700,  real:true, effect:"assist"},
   {role:"Prep. Portieri",   name:"Max Pirotta",             rating:66, wage:600,  real:true, effect:"gk"},
   {role:"Prep. Atletico",   name:"Andrea Gonzales",         rating:65, wage:650,  real:true, effect:"athletic"},
@@ -561,15 +561,6 @@ function staffWageTotal(){return s.staff.reduce((t,x)=>t+x.wage,0);}
 function staffBy(effect){return s.staff.find(x=>x.effect===effect);}
 function coachRating(){const c=staffBy('tactic');return c?c.rating:60;}
 function coachName(){const c=staffBy('tactic');return c?c.name:'il mister';}
-function userName(){
-  const ap=activeProfile();
-  if(ap&&ap.name) return ap.name;
-  if(typeof cloudUser!=='undefined'&&cloudUser){
-    try{const n=localStorage.getItem('zm_cloud_name');if(n)return n;}catch(e){}
-    if(cloudUser.email) return String(cloudUser.email).split('@')[0];
-  }
-  return 'il DS';
-}
 function athleticRating(){const c=staffBy('athletic');return c?c.rating:60;}
 function dsRating(){const c=staffBy('ds');return c?c.rating:60;}
 function tmRating(){const c=staffBy('tm');return c?c.rating:60;}
@@ -601,22 +592,12 @@ function deleteProfile(id){
   if(getActiveId()===id)setActiveId(null);
 }
 
-function applyCoachExit(){
-  // Terremoto in casa Zeta: Mascetti si dimette. La panchina passa provvisoriamente al DS (utente).
-  if(!s||!s.staff)return;
-  const idx=s.staff.findIndex(x=>x.effect==='tactic');
-  const interim={role:"Allenatore",effect:"tactic",name:userName(),rating:62,wage:0,real:false,interim:true,note:"Allenatore provvisorio — il DS alla guida della squadra"};
-  if(idx>=0)s.staff[idx]=interim; else s.staff.push(interim);
-  s.coachAuth=clamp((s.coachAuth||70)-4,0,100); // crisi di spogliatoio
-  s.morale=clamp((s.morale||72)-3,0,100);
-  s.coachExitPending=true; // mostra il banner al primo ingresso in gioco
-}
 function newGame(){
   state={
     season:"2026/27", catIndex:0, week:1, md:1,
     budget:150000,
     followers:{instagram:480000,tiktok:620000,youtube:175000},
-    fans:2400, fanLoyalty:55, morale:72, hype:58, coachAuth:68,
+    fans:2400, fanLoyalty:55, morale:72, hype:58, coachAuth:70,
     squad: STARTING_ROSTER.map(p=>({...p, morale:70, fatigue:0, injured:0, contract:2, unhappy:false, askLeave:false, wage:0, value:0})),
     staff: STARTING_STAFF.map(x=>({...x})),
     facilities:{training:1,stadium:1,youth:0,medical:1,social:3,merch:1},
@@ -626,26 +607,34 @@ function newGame(){
     investors: STARTING_INVESTORS.map(x=>({...x})),
     league:null, news:[], lastResult:null,
     socialPosts:0, marketGen:null, sponsorOffers:null, investorOffers:null, youthProspect:null,
-    history:[], gameOver:false, won:false, v:2,
+    history:[], gameOver:false, won:false, v:3,
   };
   s=state; tab="panoramica";
   state.squad.forEach(p=>{p.wage=pWage(p);p.value=pVal(p);});
   pushNews("Benvenuto alla Zeta Milano! Stagione 2026/27 — Prima Categoria, Girone B (Lombardia). Obiettivo: portare il club in Serie A. Sei tu il DS.");
   s.news.unshift({t:"Comunicato societario · 2026/27", m:"Il FC Zeta Milano comunica che <b>Fabio Eguelfi</b>, <b>Stefano Lanini</b> e <b>Simone Domenico Carollo</b> hanno lasciato la rosa e non fanno più parte della squadra per la nuova stagione. La società ringrazia i tre calciatori per il contributo dato e augura loro il meglio per il prosieguo di carriera. La rosa viene rinnovata di conseguenza."});
-  applyCoachExit(); // terremoto: Mascetti si dimette, panchina provvisoria al DS (utente)
-  s.news.unshift({t:"Comunicato ufficiale · 2026/27", m:"<b>LA ZETA MILANO SALUTA MISTER MASCETTI: IL TECNICO RASSEGNA LE DIMISSIONI</b><br>Al termine della sfida di ieri persa 1-3 contro la Virtus Cermenate, <b>Fabio Mascetti</b> ha comunicato alla squadra e alla dirigenza la propria decisione di lasciare l'incarico di allenatore della Prima Squadra. Una scelta maturata a caldo, al termine di un dibattito dai toni accesi con il direttore sportivo Stefano De Vita. Tra i due si sarebbe arrivati a un punto di rottura, rendendo ormai complicata la prosecuzione del rapporto. Il saluto al presidente ZW JACKSON è arrivato con una stretta di mano e la frase: <i>«lascio questa squadra di merda, falla allenare al tuo direttore sportivo dato che è così bravo»</i>. La panchina passa provvisoriamente al direttore sportivo."});
+  // Terremoto: Mascetti si è dimesso; la società ha già annunciato il nuovo allenatore Alessandro Giglio.
+  s.news.unshift({t:"Comunicato ufficiale · 2026/27", m:"<b>LA ZETA MILANO SALUTA MISTER MASCETTI: IL TECNICO RASSEGNA LE DIMISSIONI</b><br>Al termine della sfida di ieri persa 1-3 contro la Virtus Cermenate, <b>Fabio Mascetti</b> ha comunicato alla squadra e alla dirigenza la propria decisione di lasciare l'incarico di allenatore della Prima Squadra. Una scelta maturata a caldo, al termine di un dibattito dai toni accesi con il direttore sportivo Stefano De Vita. Tra i due si sarebbe arrivati a un punto di rottura, rendendo ormai complicata la prosecuzione del rapporto. Il saluto al presidente ZW JACKSON è arrivato con una stretta di mano e la frase: <i>«lascio questa squadra di merda, falla allenare al tuo direttore sportivo dato che è così bravo»</i>."});
+  s.news.unshift({t:"Comunicato ufficiale · 2026/27", m:"<b>DIAMO IL BENVENUTO A MISTER ALESSANDRO GIGLIO!</b><br>La Zeta Milano accoglie il suo nuovo allenatore, <b>Alessandro Giglio</b>, classe 1980, in possesso della doppia licenza <b>UEFA A</b> e <b>UEFA Elite Youth A</b>. Nel suo percorso vanta esperienze nei campionati di Promozione, Primavere professionistiche estere e Juniores Nazionali. Benvenuto Mister, pronti a scrivere insieme un nuovo capitolo!"});
+  s.coachBannerPending=true; // banner di benvenuto al primo ingresso in gioco
   generateLeague();
   save();
 }
 function save(){const id=getActiveId();if(id&&state){try{localStorage.setItem(saveKeyFor(id),JSON.stringify(state));}catch(e){}}if(cloudReady()&&cloudUser&&state){cloudSave();}}
 function migrateState(){
   if(!s)return;
-  if(!s.v||s.v<2){
-    // Salvataggio pre-terremoto: Mascetti ancora in panchina → panchina provvisoria al DS.
-    const idx=s.staff?s.staff.findIndex(x=>x.effect==='tactic'&&x.name==='Fabio Mascetti'):-1;
-    if(idx>=0){ s.staff[idx]={role:"Allenatore",effect:"tactic",name:userName(),rating:62,wage:0,real:false,interim:true,note:"Allenatore provvisorio — il DS alla guida della squadra"}; }
-    s.v=2;
-    s.coachExitPending=false; // niente banner per i salvataggi migrati
+  if(!s.v||s.v<3){
+    // Salvataggio pre-annuncio Giglio: allinea la panchina al nuovo allenatore ufficiale.
+    const giglio={role:"Allenatore",effect:"tactic",name:"Alessandro Giglio",rating:72,wage:1500,real:true,note:"Classe 1980 — licenza UEFA A e UEFA Elite Youth A. Promozione, Primavere professionistiche estere, Juniores Nazionali."};
+    const cur=s.staff?s.staff.find(x=>x.effect==='tactic'):null;
+    // Sostituisci solo se la panchina è ancora Mascetti (mai rimpiazzato) o l'interim del DS.
+    // Un allenatore già ingaggiato dal DS viene rispettato.
+    if(cur&&(cur.name==='Fabio Mascetti'||cur.interim)){
+      const idx=s.staff.indexOf(cur);
+      s.staff[idx]=giglio;
+      s.coachBannerPending=true; // annuncia il nuovo allenatore al rientro in gioco
+    }
+    s.v=3;
   }
 }
 function load(){const id=getActiveId();if(!id)return false;try{const raw=localStorage.getItem(saveKeyFor(id));if(!raw)return false;state=JSON.parse(raw);s=state;migrateState();return true;}catch(e){return false;}}
@@ -939,7 +928,7 @@ function openHireStaff(){
     <button class="btn sm block" style="margin-top:10px" onclick="closeModal()">Annulla</button>`,true);
   window._hireCands=cands;
 }
-function hireStaff(i){const c=window._hireCands[i];if(s.staff.some(x=>x.role===c.role&&x.effect===c.effect)){s.staff=s.staff.filter(x=>!(x.role===c.role&&x.effect===c.effect));}s.staff.push({...c,real:false});if(c.effect==='tactic'){s.coachAuth=clamp((s.coachAuth||68)+6,0,100);pushNews(`Nuovo allenatore: <b>${c.name}</b> sulla panchina della Zeta Milano (rating ${c.rating}). L'interim torna al ruolo di DS. Autorità allenatore +6.`);}else{pushNews(`Assunto ${c.name} come ${c.role} (rating ${c.rating}).`);}save();closeModal();render();}
+function hireStaff(i){const c=window._hireCands[i];if(s.staff.some(x=>x.role===c.role&&x.effect===c.effect)){s.staff=s.staff.filter(x=>!(x.role===c.role&&x.effect===c.effect));}s.staff.push({...c,real:false});if(c.effect==='tactic'){s.coachAuth=clamp((s.coachAuth||68)+6,0,100);pushNews(`Nuovo allenatore: <b>${c.name}</b> sulla panchina della Zeta Milano (rating ${c.rating}). Autorità allenatore +6.`);}else{pushNews(`Assunto ${c.name} come ${c.role} (rating ${c.rating}).`);}save();closeModal();render();}
 function fireStaff(name){s.staff=s.staff.filter(x=>x.name!==name);pushNews(`Licenziato ${name} dallo staff.`);save();render();}
 function openHireCoach(){
   const cur=staffBy('tactic');
@@ -960,7 +949,7 @@ function hireCustomCoach(){
   const rt=rand(62,76), wg=rand(900,1600);
   s.staff.push({role:"Allenatore",effect:"tactic",name:nm,rating:rt,wage:wg,real:false,note:"Nuovo allenatore (a scelta del DS)"});
   s.coachAuth=clamp((s.coachAuth||68)+6,0,100);
-  pushNews(`Nuovo allenatore: <b>${esc(nm)}</b> sulla panchina della Zeta Milano (rating ${rt}). L'interim torna al ruolo di DS. Autorità allenatore +6.`);
+  pushNews(`Nuovo allenatore: <b>${esc(nm)}</b> sulla panchina della Zeta Milano (rating ${rt}). Autorità allenatore +6.`);
   save();closeModal();render();
 }
 
@@ -1405,16 +1394,16 @@ function showSeasonModal(d){
 
 /* ============================== UI EXTRA: START / PROFILI / GUIDA / MENU / SHARE / REAL ============================== */
 function showStart(){renderStartContent();document.getElementById('start').classList.remove('hide');}
-function showCoachExitBanner(){
+function showNewCoachBanner(){
   const b=document.getElementById('win-box');
-  b.innerHTML=`<div class="notice bad" style="margin-bottom:12px">📰 COMUNICATO UFFICIALE</div>
-    <h1 style="font-size:30px;background:linear-gradient(90deg,#f87171,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent">MASCETTI SI DIMETTE</h1>
-    <p style="font-size:15px;margin:12px 0;max-width:560px;text-align:left;line-height:1.5"><b>LA ZETA MILANO SALUTA MISTER MASCETTI: IL TECNICO RASSEGNA LE DIMISSIONI</b><br>Al termine della sfida di ieri persa 1-3 contro la Virtus Cermenate, <b>Fabio Mascetti</b> ha comunicato alla squadra e alla dirigenza la propria decisione di lasciare l'incarico di allenatore della Prima Squadra. Una scelta maturata a caldo, al termine di un dibattito dai toni accesi con il direttore sportivo Stefano De Vita. Tra i due si sarebbe arrivati a un punto di rottura, rendendo ormai complicata la prosecuzione del rapporto. Il saluto al presidente ZW JACKSON è arrivato con una stretta di mano e la frase: <i>«lascio questa squadra di merda, falla allenare al tuo direttore sportivo dato che è così bravo»</i>.</p>
-    <div class="notice info" style="margin:10px 0">La panchina passa <b>provvisoriamente a te</b> (${esc(userName())}). Nel tab <b>Staff</b> puoi ingaggiare un nuovo allenatore (dal mercato o scrivendone il nome).</div>
+  b.innerHTML=`<div class="notice info" style="margin-bottom:12px">📰 COMUNICATO UFFICIALE</div>
+    <h1 style="font-size:30px;background:linear-gradient(90deg,#34d399,#fbbf24);-webkit-background-clip:text;background-clip:text;color:transparent">BENVENUTO MISTER GIGLIO</h1>
+    <p style="font-size:15px;margin:12px 0;max-width:560px;text-align:left;line-height:1.5"><b>DIAMO IL BENVENUTO A MISTER ALESSANDRO GIGLIO!</b><br>La Zeta Milano accoglie il suo nuovo allenatore, <b>Alessandro Giglio</b>, classe 1980, in possesso della doppia licenza <b>UEFA A</b> e <b>UEFA Elite Youth A</b>. Nel suo percorso vanta esperienze nei campionati di Promozione, Primavere professionistiche estere e Juniores Nazionali. Benvenuto Mister, pronti a scrivere insieme un nuovo capitolo!</p>
+    <div class="notice info" style="margin:10px 0">Subentrato a <b>Fabio Mascetti</b>, dimessosi dopo la sconfitta interna contro la Virtus Cermenate. In bocca al lupo, Mister!</div>
     <button class="btn primary" style="margin-top:10px" onclick="document.getElementById('win-banner').classList.remove('show')">Procedi</button>`;
   document.getElementById('win-banner').classList.add('show');
 }
-function hideStart(){document.getElementById('start').classList.add('hide');if(s&&s.coachExitPending){s.coachExitPending=false;save();showCoachExitBanner();}}
+function hideStart(){document.getElementById('start').classList.add('hide');if(s&&s.coachBannerPending){s.coachBannerPending=false;save();showNewCoachBanner();}}
 let authMode='signup';
 function renderStartContent(){
   const box=document.getElementById('start-btns');
@@ -1477,7 +1466,6 @@ async function doAuth(){
   }
   if(res.error){ alertToast('Errore: '+(res.error.message||res.error)); return; }
   cloudUser=res.user;
-  if(signupName){try{localStorage.setItem('zm_cloud_name',signupName);}catch(e){}}
   const loaded=await cloudLoad();
   if(!loaded){ newGame(); }
   render(); hideStart();
@@ -1608,7 +1596,7 @@ function showGuide(){
 function showInfo(){
   showModal(`<h2>ℹ️ Info & Fonti</h2>
   <div class="sub">Gioco non ufficiale, realizzato dai fan sulla storia del FC Zeta Milano.</div>
-  <p><b>Reale</b> (da Wikipedia EN, zetaworld.it, tuttocampo.it): fondazione 22/05/2024; presidente Antonio Pellegrino "ZWJackson"; GM Cristian Brocchi; presidente onorario Gianmarco Tocco "Blur"; percorso Terza Categoria 2024/25 → Seconda 2025/26 → Prima Categoria Girone B 2026/27; allenatori Chiaramonte → Hübner → Brocchi → Mascetti; rosa e staff 2026/27; partner Como 1907; impianto Cilissone (Lissone).</p>
+  <p><b>Reale</b> (da Wikipedia EN, zetaworld.it, tuttocampo.it): fondazione 22/05/2024; presidente Antonio Pellegrino "ZWJackson"; GM Cristian Brocchi; presidente onorario Gianmarco Tocco "Blur"; percorso Terza Categoria 2024/25 → Seconda 2025/26 → Prima Categoria Girone B 2026/27; allenatori Chiaramonte → Hübner → Brocchi → Mascetti → Giglio; rosa e staff 2026/27; partner Como 1907; impianto Cilissone (Lissone).</p>
   <p><b>Finzione di gioco</b>: budget, follower social, rating/età/valori giocatori, nomi avversari, sponsor di gioco (oltre Como 1907), investitori addizionali.</p>
   <p>Salvataggio automatico nel browser (localStorage), <b>un profilo per dispositivo</b>. Pubblicando il file HTML su un host statico (Netlify/GitHub Pages/Vercel) il gioco è online e la scheda <b>🌍 Mondo Reale</b> si auto-aggiorna dal web. Account cross-device e risultati live in-app richiedono un backend (vedi sotto).</p>
   <div class="notice info"><b>Modalità online completa (opzionale)</b>: per <i>registrazione server-side, salvataggio cross-device e risultati/classifica reali dentro il gioco</i> serve un piccolo backend (es. Supabase: Auth + Postgres + una <i>edge function</i> programmata che legge tuttocampo.it e scrive i risultati su DB). Il frontend è già strutturato a profili: basta collegare gli stessi form a /api/register, /api/login, /api/save, /api/load, /api/realresults.</div>
