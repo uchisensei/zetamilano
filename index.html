@@ -205,7 +205,7 @@ select,input{background:var(--panel2);border:1px solid var(--line);color:var(--t
 <main id="app"></main>
 <footer class="ft">
   <p><b>Zeta Milano — Calcio Manageriale</b> · Gioco a-turni basato sulla storia reale del FC Zeta Milano (fondato 22/05/2024, Presidente Antonio Pellegrino). Rosa, staff, percorso per categorie e partner Como 1907 sono <b>reali</b> (fonti: Wikipedia EN, sito ufficiale zetaworld.it, tuttocampo.it). Budget, follower social, rating giocatori, valori di mercato, nomi degli avversari e gli sponsor di gioco (oltre Como 1907) sono <b>finzione di gioco</b>.</p>
-  <p>Salvataggio automatico locale nel browser. Fonti: <a href="https://en.wikipedia.org/wiki/FC_Zeta_Milano" target="_blank">en.wikipedia.org/wiki/FC_Zeta_Milano</a> · <a href="https://zetaworld.it" target="_blank">zetaworld.it</a> · <a href="https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeB/Squadra/FCZetaMilano/1238264" target="_blank">tuttocampo.it</a> Gioco Folle creato da Uchi Sensei, ascolta la mia band <a href="https://open.spotify.com/intl-it/artist/4nhhQV3zMLnWriNHwok3OH?si=7f81X0jfRoGCUDS1V2c4Iw" target="_blank">Known Physics</a> su Spotify</p></p>
+  <p>Salvataggio automatico locale nel browser. Fonti: <a href="https://en.wikipedia.org/wiki/FC_Zeta_Milano" target="_blank">en.wikipedia.org/wiki/FC_Zeta_Milano</a> · <a href="https://zetaworld.it" target="_blank">zetaworld.it</a> · <a href="https://www.tuttocampo.it/Lombardia/PrimaCategoria/GironeB/Squadra/FCZetaMilano/1238264" target="_blank">tuttocampo.it</a> · Gioco Folle creato da Uchi Sensei, ascolta la mia band <a href="https://open.spotify.com/intl-it/artist/4nhhQV3zMLnWriNHwok3OH?si=7f81X0jfRoGCUDS1V2c4Iw" target="_blank">Known Physics</a> su Spotify</p>
 </footer>
 
 <!-- Modals -->
@@ -333,25 +333,25 @@ const STARTING_ROSTER = [
   {n:"22", name:"Francesco Ambrosio",   pos:"P", age:21, ovr:50, real:true},
   // Difensori
   {n:"3",  name:"Andrés Llamas Acuña",  pos:"D", age:25, ovr:55, real:true},
+  {n:"4",  name:"Thomas Zelante",       pos:"D", age:19, ovr:46, real:true},
   {n:"14", name:"Andrea Tarasco",       pos:"D", age:29, ovr:62, real:true, captain:true},
   {n:"27", name:"Niccolò Ciceri",       pos:"D", age:20, ovr:49, real:true},
   {n:"33", name:"Alessio Marcone",      pos:"D", age:23, ovr:53, real:true},
   {n:"74", name:"Duccio Guasti",        pos:"D", age:19, ovr:46, real:true},
   {n:"82", name:"Lorenzo Mantovani",    pos:"D", age:28, ovr:55, real:true},
   // Centrocampisti
-  {n:"5",  name:"Mattia El Hilali",     pos:"C", age:23, ovr:60, real:true, nat:"MAR"},
   {n:"8",  name:"Luca L'Erede",         pos:"C", age:25, ovr:57, real:true},
   {n:"18", name:"Alessandro Fratus",    pos:"C", age:22, ovr:54, real:true},
   {n:"20", name:"Gioele Salvadore",     pos:"C", age:24, ovr:58, real:true, nat:"SUI"},
+  {n:"25", name:"Davide Crapanzano",    pos:"C", age:18, ovr:47, real:true},
   {n:"28", name:"Erick Diana",          pos:"C", age:26, ovr:56, real:true},
   {n:"50", name:"Edoardo Maio",         pos:"C", age:19, ovr:48, real:true},
-  {n:"90", name:"Simone Soprano",       pos:"C", age:30, ovr:55, real:true},
   // Attaccanti
   {n:"7",  name:"Elia Ferrario",        pos:"A", age:21, ovr:59, real:true},
+  {n:"9",  name:"Matteo Mori",          pos:"A", age:18, ovr:48, real:true},
   {n:"10", name:"Kevin Girgenti",       pos:"A", age:24, ovr:63, real:true},
   {n:"17", name:"Edoardo Matta",        pos:"A", age:22, ovr:56, real:true},
   {n:"21", name:"Filippo Alberto Nahum",pos:"A", age:26, ovr:58, real:true},
-  {n:"23", name:"Matteo Capitani",      pos:"A", age:20, ovr:52, real:true},
   {n:"45", name:"Fallou Cisse",         pos:"A", age:25, ovr:57, real:true},
   {n:"77", name:"David Speziale",       pos:"A", age:23, ovr:54, real:true},
 ];
@@ -607,7 +607,7 @@ function newGame(){
     investors: STARTING_INVESTORS.map(x=>({...x})),
     league:null, news:[], lastResult:null,
     socialPosts:0, marketGen:null, sponsorOffers:null, investorOffers:null, youthProspect:null,
-    history:[], gameOver:false, won:false, v:3,
+    history:[], gameOver:false, won:false, v:4,
   };
   s=state; tab="panoramica";
   state.squad.forEach(p=>{p.wage=pWage(p);p.value=pVal(p);});
@@ -616,6 +616,8 @@ function newGame(){
   // Terremoto: Mascetti si è dimesso; la società ha già annunciato il nuovo allenatore Alessandro Giglio.
   s.news.unshift({t:"Comunicato ufficiale · 2026/27", m:"<b>LA ZETA MILANO SALUTA MISTER MASCETTI: IL TECNICO RASSEGNA LE DIMISSIONI</b><br>Al termine della sfida di ieri persa 1-3 contro la Virtus Cermenate, <b>Fabio Mascetti</b> ha comunicato alla squadra e alla dirigenza la propria decisione di lasciare l'incarico di allenatore della Prima Squadra. Una scelta maturata a caldo, al termine di un dibattito dai toni accesi con il direttore sportivo Stefano De Vita. Tra i due si sarebbe arrivati a un punto di rottura, rendendo ormai complicata la prosecuzione del rapporto. Il saluto al presidente ZW JACKSON è arrivato con una stretta di mano e la frase: <i>«lascio questa squadra di merda, falla allenare al tuo direttore sportivo dato che è così bravo»</i>."});
   s.news.unshift({t:"Comunicato ufficiale · 2026/27", m:"<b>DIAMO IL BENVENUTO A MISTER ALESSANDRO GIGLIO!</b><br>La Zeta Milano accoglie il suo nuovo allenatore, <b>Alessandro Giglio</b>, classe 1980, in possesso della doppia licenza <b>UEFA A</b> e <b>UEFA Elite Youth A</b>. Nel suo percorso vanta esperienze nei campionati di Promozione, Primavere professionistiche estere e Juniores Nazionali. Benvenuto Mister, pronti a scrivere insieme un nuovo capitolo!"});
+  // Stagione folle: dopo il cambio in panchina, El Hilali, Capitani e Soprano lasciano; dalla Juniores arrivano Mori, Zelante e Crapanzano.
+  s.news.unshift({t:"Comunicato societario · 2026/27", m:"<b>ZETA MILANO: TRE PARTENZE E TRE GIOIELLI DALLA JUNORES</b><br>Dopo il cambio in panchina che ha portato Mister Alessandro Giglio alla guida della Prima Squadra, <b>Mattia El Hilali</b>, <b>Matteo Capitani</b> e <b>Simone Soprano</b> hanno comunicato alla società la decisione di lasciare la Zeta Milano: non credendo più nel progetto, hanno chiesto la cessione. La società accoglie le richieste e ringrazia i tre calciatori per il contributo dato. A compensare le partenze arrivano dalla <b>Zeta Future (Juniores)</b> tre gioielli già più volte coinvolti in prima squadra: il bomber <b>Matteo Mori</b>, il difensore centrale <b>Thomas Zelante</b> e il centrocampista offensivo <b>Davide Crapanzano</b>, che entrano a far parte della rosa a disposizione di Mister Giglio. La Zeta crede nei giovani: il futuro inizia da qui."});
   s.coachBannerPending=true; // banner di benvenuto al primo ingresso in gioco
   generateLeague();
   save();
@@ -635,6 +637,12 @@ function migrateState(){
       s.coachBannerPending=true; // annuncia il nuovo allenatore al rientro in gioco
     }
     s.v=3;
+  }
+  if(s.v<4){
+    // Stagione folle: le modifiche alla rosa (partenze El Hilali/Capitani/Soprano, arrivi Mori/Zelante/Crapanzano)
+    // e il comunicato 'tre partenze e tre gioielli' si applicano alle nuove partite (STARTING_ROSTER + newGame).
+    // I salvataggi in corso non vengono forzati: stampiamo solo la versione.
+    s.v=4;
   }
 }
 function load(){const id=getActiveId();if(!id)return false;try{const raw=localStorage.getItem(saveKeyFor(id));if(!raw)return false;state=JSON.parse(raw);s=state;migrateState();return true;}catch(e){return false;}}
